@@ -1,0 +1,54 @@
+# KL Cooking iOS test build: unsigned .ipa for sideloading (same method as KL Goals).
+# Optional Codemagic environment variable GOOGLE_IOS_CLIENT_ID turns on Google Drive sign-in (see docs/IOS-SETUP.md).
+workflows:
+  ios-test-build:
+    name: iOS test build (unsigned .ipa for sideloading)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Test
+        script: flutter test
+      - name: Google sign-in client id (optional)
+        script: |
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            sed -i '' "s#REVERSED_CLIENT_ID_PLACEHOLDER#com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%%.apps.googleusercontent.com}#" ios/Runner/Info.plist
+          fi
+      - name: Build iOS without code signing
+        script: |
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            flutter build ios --release --no-codesign --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID"
+          else
+            flutter build ios --release --no-codesign
+          fi
+      - name: Package unsigned .ipa
+        script: |
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out && zip -qry KLCooking-unsigned.ipa Payload
+      - name: Save IPA to GitHub (branch ipa-builds)
+        script: |
+          set +e
+          cd "$CM_BUILD_DIR"
+          VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          git config user.email "build@codemagic.io"; git config user.name "Codemagic"
+          cp out/KLCooking-unsigned.ipa /tmp/KLCooking_v${VER}_unsigned.ipa
+          git checkout -q --orphan ipa-builds && git rm -rqf . >/dev/null 2>&1
+          cp /tmp/KLCooking_v${VER}_unsigned.ipa .
+          git add KLCooking_v${VER}_unsigned.ipa && git commit -qm "iOS v${VER} unsigned IPA"
+          git push -f origin ipa-builds || echo "PUSH FAILED (no write access)"
+          exit 0
+    artifacts:
+      - out/KLCooking-unsigned.ipa
+    publishing:
+      email:
+        recipients:
+          - poleman16ft@gmail.com
+        notify:
+          success: true
+          failure: true
