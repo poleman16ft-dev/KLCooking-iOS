@@ -1,5 +1,8 @@
 # KL Cooking iOS changelog
 
+## v1.11.0 (build 17), Dec 11 2026
+New app icon: crowned "Cooking" logo (all iPhone/iPad sizes plus 1024 App Store). Matches Android v1.11.
+
 ## v1.10.0 (build 16), Dec 5 2026
 First iOS release. Port of Android v1.10 (Flutter).
 - Recipes with photos, tags, search, editor, cook mode with several timers and "timer done" notifications.
