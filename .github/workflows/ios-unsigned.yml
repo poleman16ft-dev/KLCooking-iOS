@@ -1,0 +1,44 @@
+# Builds an unsigned KL Cooking .ipa for sideloading and saves it on the ipa-builds branch.
+# Runs on pushes to the ios-build branch, or by hand from the Actions tab.
+name: iOS unsigned build
+on:
+  push:
+    branches: [ios-build]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Get packages
+        run: flutter pub get
+      - name: Test
+        run: flutter test
+      - name: Build iOS (no code signing)
+        run: flutter build ios --release --no-codesign
+      - name: Package .ipa
+        run: |
+          VER=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]*).*/\1/')
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/KLCooking_v${VER}_unsigned.ipa" Payload
+          ls -la "$RUNNER_TEMP"
+      - name: Save .ipa to branch ipa-builds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ipa-builds
+          git rm -rqf . > /dev/null
+          git clean -fdxq
+          cp "$RUNNER_TEMP/KLCooking_v${VER}_unsigned.ipa" .
+          git add "KLCooking_v${VER}_unsigned.ipa"
+          git commit -qm "KL Cooking iOS v${VER} unsigned IPA"
+          git push -f origin ipa-builds
