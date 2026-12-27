@@ -1,5 +1,8 @@
 # KL Cooking iOS changelog
 
+## v1.11.1 (build 18), Dec 27 2026
+New look for the crown logo and app icon: the letters, blue color, glow and crown now match across all the KL apps. Matches Android v1.11.1.
+
 ## v1.11.0 (build 17), Dec 11 2026
 New app icon: crowned "Cooking" logo (all iPhone/iPad sizes plus 1024 App Store). Matches Android v1.11.
 
