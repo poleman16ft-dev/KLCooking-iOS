@@ -2,7 +2,7 @@
 
 Your own recipes with photos, step-by-step cook mode with timers, Google Drive backup, sharing, and import from pasted text, web links and Google Sheets. A cookbook file imports or exports your whole cookbook at once.
 
-- Flutter (Dart) app for iPhone. Current version: see `CHANGELOG.md`. Matches Android v1.11.
+- Flutter (Dart) app for iPhone. Current version: see `CHANGELOG.md`. Matches Android v1.11.1.
 - The Android version lives in a separate repo: [KLCooking-Android](https://github.com/poleman16ft-dev/KLCooking-Android). **Every change made to one app is made to the other.**
 - Same recipe file format as Android, so recipes sync between phones through Google Drive (folder "KL Cooking").
 
